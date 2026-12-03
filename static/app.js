@@ -1105,11 +1105,16 @@ function renderAddMovieMode() {
 
   resultCard.classList.remove("hidden");
   const f = res.film;
+  const title = `${escapeHtml(f.title)}${f.year ? ` <span class="muted-meta">(${f.year})</span>` : ""}`;
+  const filmUrl = f.letterboxd_uri;
+  const linkedTitle = /^https:\/\/(?:www\.)?letterboxd\.com\/film\/[^/?#]+/.test(filmUrl)
+    ? `<a href="${escapeHtml(filmUrl)}" target="_blank" rel="noopener noreferrer">${title}</a>`
+    : title;
   document.getElementById("addResultVerdict").innerHTML = `
     <div class="verdict-poster">${renderPosterThumb(f)}</div>
     <div class="verdict-body">
       <span class="verdict-kicker">New Movie Ranked #${res.finalRank} of ${res.totalAfter}</span>
-      <h3 class="verdict-title">${escapeHtml(f.title)} ${f.year ? `<span class="muted-meta">(${f.year})</span>` : ""}</h3>
+      <h3 class="verdict-title">${linkedTitle}</h3>
       <div class="verdict-rating-box">
         <span class="verdict-rate-label">Rate this movie on Letterboxd:</span>
         <span class="verdict-stars">${escapeHtml(res.normalStars)}</span>
@@ -2461,7 +2466,7 @@ function renderStep3() {
   // Filter films for Comparison Table
   const q = state.step3Search.trim().toLowerCase();
   const filteredFilms = (bc.films || []).filter((f) => {
-    if (state.step3OnlyChanged && !isFilmRatingChanged(f)) {
+    if (state.step3OnlyChanged && !f.is_added && !isFilmRatingChanged(f)) {
       return false;
     }
     if (q) {
@@ -2543,12 +2548,13 @@ function renderNormalComparisonTable(filteredFilms) {
   }
 }
 
-function openComparisonFilm(slug, action) {
+function openRankedFilm(slug, action) {
   const film = state.session?.normal_curve?.films.find((item) => item.slug === slug);
   if (!film) {
     showError("This movie is no longer in the current list.");
     return;
   }
+  if (state.appMode !== "full") switchAppMode("full");
   switchStep("step2");
   if (action === "find-in-list") {
     setSortMode("list");
@@ -2684,7 +2690,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("switchToFullListFromResultBtn").addEventListener("click", () => {
-    switchAppMode("full");
+    openRankedFilm(state.addMovie.result?.film.slug, "find-in-list");
   });
 
   // Step navigation
@@ -2936,7 +2942,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("normalTableBody").addEventListener("click", (e) => {
     const button = e.target.closest("button[data-action][data-slug]");
-    if (button) openComparisonFilm(button.dataset.slug, button.dataset.action);
+    if (button) openRankedFilm(button.dataset.slug, button.dataset.action);
   });
 
 });

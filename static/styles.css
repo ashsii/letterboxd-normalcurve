@@ -753,6 +753,15 @@ select:focus, .search-input:focus {
   letter-spacing: -0.025em;
 }
 
+.verdict-title a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.verdict-title a:hover {
+  color: var(--lb-blue);
+}
+
 .verdict-rating-box {
   display: inline-flex;
   align-items: center;
